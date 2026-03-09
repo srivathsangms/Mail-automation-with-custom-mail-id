@@ -17,6 +17,7 @@ export default function App() {
     const [singleEmail, setSingleEmail] = useState('');
     const [subject, setSubject] = useState('');
     const [body, setBody] = useState('Hi <NAME>,\n\nYour id is: <ID>');
+    const [focusedInput, setFocusedInput] = useState<'subject' | 'body'>('body');
 
     const [fileData, setFileData] = useState<ExcelRow[]>([]);
     const [headers, setHeaders] = useState<string[]>([]);
@@ -84,7 +85,11 @@ export default function App() {
     };
 
     const insertTag = (tag: string) => {
-        setBody(prev => prev + `<${tag}>`);
+        if (focusedInput === 'subject') {
+            setSubject(prev => prev + `<${tag}>`);
+        } else {
+            setBody(prev => prev + `<${tag}>`);
+        }
     };
 
     const previewBody = useMemo(() => {
@@ -100,6 +105,20 @@ export default function App() {
         }
         return preview;
     }, [body, fileData, mode, headers]);
+
+    const previewSubject = useMemo(() => {
+        let preview = subject;
+        if (mode === 'multiple' && fileData.length > 0) {
+            const sample = fileData[0];
+            headers.forEach(h => {
+                preview = preview.replaceAll(`<${h}>`, String(sample[h] || ''));
+            });
+        } else if (mode === 'single') {
+            // Placeholder
+            preview = preview.replaceAll(/<[^>]+>/g, '[value]');
+        }
+        return preview;
+    }, [subject, fileData, mode, headers]);
 
     const saveSettings = () => {
         localStorage.setItem('smtpEmail', smtpEmail);
@@ -132,7 +151,7 @@ export default function App() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         to: singleEmail,
-                        subject: subject,
+                        subject: previewSubject,
                         html: previewBody, // or `body` if you prefer raw tags, but previewBody replaces placeholders if applicable
                         senderEmail: smtpEmail,
                         senderPass: smtpPassword
@@ -151,8 +170,10 @@ export default function App() {
                     if (!email) continue;
 
                     let personalizedBody = body;
+                    let personalizedSubject = subject;
                     headers.forEach(h => {
                         personalizedBody = personalizedBody.replaceAll(`<${h}>`, String(row[h] || ''));
+                        personalizedSubject = personalizedSubject.replaceAll(`<${h}>`, String(row[h] || ''));
                     });
 
                     const response = await fetch('http://localhost:3001/api/send-email', {
@@ -160,7 +181,7 @@ export default function App() {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             to: email,
-                            subject: subject,
+                            subject: personalizedSubject,
                             html: personalizedBody.replace(/\n/g, '<br>'), // Convert newlines to HTML breaks since nodemailer supports HTML
                             senderEmail: smtpEmail,
                             senderPass: smtpPassword
@@ -320,6 +341,7 @@ export default function App() {
                             placeholder="e.g. Action Required: Your Account Details"
                             value={subject}
                             onChange={e => setSubject(e.target.value)}
+                            onFocus={() => setFocusedInput('subject')}
                         />
                     </div>
 
@@ -334,6 +356,7 @@ export default function App() {
                             rows={6}
                             value={body}
                             onChange={e => setBody(e.target.value)}
+                            onFocus={() => setFocusedInput('body')}
                             placeholder="Type your email context here. Use <Tag> for dynamic values..."
                         />
                     </div>
@@ -341,7 +364,12 @@ export default function App() {
                     <div className="form-group">
                         <label>Live Preview {mode === 'multiple' && fileData.length > 0 && '(Row 1)'}</label>
                         <div className="preview-box">
-                            {previewBody}
+                            <div style={{ paddingBottom: '0.5rem', marginBottom: '0.5rem', borderBottom: '1px solid var(--border)' }}>
+                                <strong>Subject:</strong> {previewSubject}
+                            </div>
+                            <div>
+                                {previewBody}
+                            </div>
                         </div>
                     </div>
                 </div>

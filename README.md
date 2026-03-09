@@ -1,13 +1,14 @@
 # Email Automation Pro
 
-A beautiful, modern web application for automating dynamic email campaigns powered by your Excel or CSV datasets.
+A beautiful, modern web application for automating dynamic email campaigns powered by your Excel or CSV datasets. 
+Repository: [srivathsangms/Mail-automation-with-custom-mail-id](https://github.com/srivathsangms/Mail-automation-with-custom-mail-id)
 
 ## Features
 
 - **Single Send:** Quickly send an email to a single recipient.
 - **Batch Send:** Upload an Excel (`.xlsx`, `.xls`) or CSV file and map your data natively to bulk emails.
-- **Dynamic Tags:** Use `<Tag>` syntax to insert personalized recipient data (e.g., `<NAME>`, `<ID>`).
-- **Live Preview:** See exactly what your email will look like with placeholders replaced by actual data.
+- **Dynamic Tags:** Use `<Tag>` syntax to insert personalized recipient data (e.g., `<NAME>`, `<ID>`) into both the **Subject** and the **Message Content**.
+- **Live Preview:** See exactly what your email subject and body will look like with placeholders replaced by actual data.
 - **Custom Sender Credentials:** Configure your sender email and 16-digit App Password on the fly directly inside the application's UI.
 
 ## Local Setup
